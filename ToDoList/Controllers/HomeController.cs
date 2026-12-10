@@ -18,8 +18,44 @@ namespace ToDoList.Controllers
 
         public IActionResult Index()
         {
-            var toDoList = _listManager.GetToDoItems(); 
-            return View(new ToDoListModel { ToDoItems = toDoList });
+            var model = _listManager.GetToDoItems(); 
+            return View(new ToDoListModel { Items = model });
+        }
+
+        // 2. Xử lý Form Thêm công việc mới
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Add(ToDoListModel model)
+        {
+            // Kiểm tra validation từ Data Annotations ([Required] trên Title)
+            if (!ModelState.IsValid)
+            {
+                model.Items = _listManager.GetToDoItems();
+                return View("Index", model);
+            }
+
+            _listManager.AddToDoItem(model.NewItem);
+
+            // Chuyển hướng về GET Index (mẫu PRG - Post/Redirect/Get) để tránh gửi trùng dữ liệu khi nhấn F5
+            return RedirectToAction(nameof(Index));
+        }
+
+        // 3. Xử lý nút Đánh dấu hoàn thành
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Complete(int id)
+        {
+            _listManager.MarkComplete(id);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // 4. Xử lý nút Xóa công việc
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(int id)
+        {
+            _listManager.DeleteToDoItem(id);
+            return RedirectToAction(nameof(Index));
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

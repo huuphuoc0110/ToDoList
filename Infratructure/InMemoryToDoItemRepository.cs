@@ -40,7 +40,8 @@ namespace Infratructure
             var existingItem = _items.FirstOrDefault(i => i.Id == item.Id);
             if (existingItem != null)
             {
-                existingItem.Text = item.Text;
+                existingItem.Title = item.Title;
+                existingItem.Details = item.Details;
                 existingItem.IsCompleted = item.IsCompleted;
             }
         }

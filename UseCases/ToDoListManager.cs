@@ -4,34 +4,36 @@ namespace UseCases
 {
     public class ToDoListManager
     {
-        private readonly IToDoItemRepository repository;
+        private readonly IToDoItemRepository _repository;
 
+        //Constructor that takes an IToDoItemRepository as a dependency
         public ToDoListManager(IToDoItemRepository toDoItemRepository)
         {
-            repository = toDoItemRepository;
+            _repository = toDoItemRepository;
         }
 
+        //Method to get all ToDo items
         public IEnumerable<ToDoItem> GetToDoItems()
         {
-            return repository.GetItems();
+            return _repository.GetItems();
         }
+
         public void AddToDoItem(ToDoItem item)
         {
-            repository.Add(item);
+            _repository.Add(item);
         }
         public void MarkComplete(int id)
         {
-            var item = repository.GetById(id);
+            var item = _repository.GetById(id);
             if (item != null)
             {
                 item.IsCompleted = true;
-                repository.Update(item);
+                _repository.Update(item);
             }
-
         }
         public void DeleteToDoItem(int id)
         {
-            repository.Delete(id);
+            _repository.Delete(id);
         }
     }
 }

@@ -1,8 +1,131 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model ToDoList.Models.ToDoListModel
+
+@{
+    ViewData["Title"] = "My Tasks";
+    var totalCount = Model.Items.Count();
+    var completedCount = Model.Items.Count(x => x.IsCompleted);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Nhúng Bootstrap Icons từ CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="container py-5 todo-container">
+    <!-- HEADER & THỐNG KÊ TIẾN ĐỘ -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-check2-square text-primary me-2"></i>My Tasks
+            </h2>
+            <p class="text-muted small mb-0">Quản lý công việc hằng ngày gọn gàng & hiệu quả</p>
+        </div>
+        <div class="text-end">
+            <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 fs-6">
+                Hoàn thành: <strong>@completedCount / @totalCount</strong>
+            </span>
+        </div>
+    </div>
+
+    <!-- FORM THÊM CÔNG VIỆC MỚI -->
+    <div class="card shadow-sm todo-card mb-4">
+        <div class="card-body p-4">
+            <form asp-action="Add" method="post">
+                <div class="mb-3">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-white border-end-0 text-primary">
+                            <i class="bi bi-plus-circle"></i>
+                        </span>
+                        <input asp-for="NewItem.Title"
+                               class="form-control border-start-0 ps-0 fs-6"
+                               placeholder="Bạn cần làm gì hôm nay? (Bắt buộc)" />
+                    </div>
+                    <span asp-validation-for="NewItem.Title" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="d-flex flex-column flex-md-row gap-2 align-items-md-end">
+                    <div class="flex-grow-1">
+                        <textarea asp-for="NewItem.Details"
+                                  class="form-control form-control-sm bg-light border-0"
+                                  rows="2"
+                                  placeholder="Thêm ghi chú chi tiết (tùy chọn)..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold rounded-3">
+                        <i class="bi bi-send-fill me-1"></i> Thêm việc
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH CÔNG VIỆC DẠNG THẺ -->
+    <div class="d-flex flex-column gap-2">
+        @if (!Model.Items.Any())
+        {
+            <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+                <i class="bi bi-clipboard-check text-muted" style="font-size: 3rem;"></i>
+                <h5 class="mt-3 text-secondary">Danh sách đang trống</h5>
+                <p class="text-muted small mb-0">Hãy nhập công việc đầu tiên ở khung phía trên để bắt đầu!</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model.Items)
+            {
+                <div class="task-item p-3 d-flex align-items-center justify-content-between gap-3 @(item.IsCompleted ? "completed" : "")">
+                    <!-- Bên trái: Nút trạng thái + Nội dung -->
+                    <div class="d-flex align-items-start gap-3 flex-grow-1">
+                        @if (!item.IsCompleted)
+                        {
+                            <form asp-action="Complete" method="post" class="mt-1">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit"
+                                        class="btn btn-outline-secondary btn-circle-check"
+                                        title="Đánh dấu hoàn thành">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="btn btn-success btn-circle-check mt-1 disabled">
+                                <i class="bi bi-check-lg"></i>
+                            </span>
+                        }
+
+                        <div>
+                            <div class="fw-semibold fs-6 @(item.IsCompleted ? "text-decoration-line-through text-muted" : "text-dark")">
+                                @item.Title
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(item.Details))
+                            {
+                                <div class="text-muted small mt-1" style="white-space: pre-line;">@item.Details</div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Bên phải: Badge & Nút Xóa -->
+                    <div class="d-flex align-items-center gap-2">
+                        @if (item.IsCompleted)
+                        {
+                            <span class="badge rounded-pill bg-success bg-opacity-10 text-success">Done</span>
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning">In Progress</span>
+                        }
+
+                        <form asp-action="Delete" method="post" onsubmit="return confirm('Xóa công việc này?');">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-light text-danger rounded-3" title="Xóa công việc">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        }
+    </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

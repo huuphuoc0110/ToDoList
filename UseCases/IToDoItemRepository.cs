@@ -9,10 +9,10 @@ namespace UseCases
 {
     public interface IToDoItemRepository
     {
-        void Add(ToDoItem item);
-        void Delete(int id);
-        ToDoItem? GetById(int id);
         IEnumerable<ToDoItem> GetItems();
+        ToDoItem? GetById(int id);
+        void Add(ToDoItem item);
         void Update(ToDoItem item);
+        void Delete(int id);
     }
 }
